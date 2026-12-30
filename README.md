@@ -194,10 +194,18 @@ on Windows whenever the source art changes, and commit the result.
 (`src/lib/contact-schema.ts`), rate limits per IP, and drops submissions that
 fill the honeypot field. Error messages are returned in the visitor's language.
 
-Delivery is **not configured out of the box**. Set `CONTACT_WEBHOOK_URL` to a
-Slack/Teams/Zapier style endpoint, or replace `deliver()` in
-`src/app/api/contact/route.ts` with a transactional email provider. Until then
-submissions are logged server-side and nothing leaves the server.
+Delivery is configured through environment variables (see `.env.example`):
+
+- `RESEND_API_KEY` emails each enquiry through [Resend](https://resend.com) to
+  `CONTACT_TO_EMAIL` (defaults to `brand.contactEmail`), sent from
+  `CONTACT_FROM_EMAIL` (defaults to `business@dotangola.com`, which must be on
+  a domain verified in Resend). Reply-To is the visitor's address.
+- Otherwise `CONTACT_WEBHOOK_URL` posts the enquiry as JSON to a
+  Slack/Teams/Zapier style endpoint.
+
+With neither set, submissions are logged server-side and nothing leaves the
+server. If Resend or the webhook fails, the visitor sees the generic error
+and the failure is logged as `[contact] Delivery failed`.
 
 ```bash
 cp .env.example .env.local
@@ -208,7 +216,7 @@ Upstash, Vercel KV) before relying on it across multiple instances.
 
 ## Before going live
 
-- [ ] Configure `CONTACT_WEBHOOK_URL`
+- [ ] Set `RESEND_API_KEY` (and optionally `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL`) in Vercel
 - [ ] Confirm the Portuguese tagline — "Venda em Angola. Receba globalmente."
       is a translation, not an approved brand line
 - [ ] Add any social profiles beyond Instagram (`src/lib/brand.ts`)
